@@ -19822,9 +19822,9 @@
                 "name": "Soft Electronics",
                 "shortDescription": "Tiny plasma display you control from your phone over its own Wi-Fi",
                 "startDate": {
-                    "string": "November 2026",
+                    "string": "November 28, 2026",
                     "timestamp": {
-                        "raw": 1793491200,
+                        "raw": 1795824000,
                         "formatted": "November 2026",
                         "components": {
                             "monthFormatted": "November",
