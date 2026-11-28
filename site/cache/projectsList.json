@@ -19849,6 +19849,24 @@
                         "label": "DEFAULT_FOR_TYPE",
                         "icon": "DEFAULT_FOR_TYPE",
                         "url": "https:\/\/github.com\/leomancini\/soft-electronics-002"
+                    },
+                    {
+                        "type": "download",
+                        "label": "Download Full STL",
+                        "icon": "DEFAULT_FOR_TYPE",
+                        "url": "\/projects\/soft-electronics\/downloads\/Soft_Electronics_Full.stl"
+                    },
+                    {
+                        "type": "download",
+                        "label": "Download Front Plate STL",
+                        "icon": "DEFAULT_FOR_TYPE",
+                        "url": "\/projects\/soft-electronics\/downloads\/Soft_Electronics_Front_Plate.stl"
+                    },
+                    {
+                        "type": "download",
+                        "label": "Download Back Plate STL",
+                        "icon": "DEFAULT_FOR_TYPE",
+                        "url": "\/projects\/soft-electronics\/downloads\/Soft_Electronics_Back_Plate.stl"
                     }
                 ],
                 "credits": [
@@ -19859,10 +19877,17 @@
                 ],
                 "tags": [
                     "arduino",
-                    "github"
+                    "github",
+                    "3D"
                 ]
             },
-            "files": []
+            "files": {
+                "downloads": [
+                    "Soft_Electronics_Back_Plate.stl",
+                    "Soft_Electronics_Front_Plate.stl",
+                    "Soft_Electronics_Full.stl"
+                ]
+            }
         },
         {
             "directory": {
