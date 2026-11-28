@@ -2492,7 +2492,7 @@
             },
             "manifest": {
                 "name": "Building Simulator",
-                "shortDescription": "Customize and watch a pixel art building",
+                "shortDescription": "Customize styles and units in a pixel art building",
                 "startDate": {
                     "string": "November 26, 2026",
                     "timestamp": {
@@ -4447,7 +4447,7 @@
             },
             "manifest": {
                 "name": "Clock Tower 2.0",
-                "shortDescription": "Vertical display of current time and weather, drawn live by code in sixteen styles",
+                "shortDescription": "Vertical display of current time and weather, drawn live by code in twenty styles",
                 "startDate": {
                     "string": "November 25, 2026",
                     "timestamp": {
