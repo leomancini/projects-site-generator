@@ -16161,12 +16161,41 @@
                     "pixel-city",
                     "ai",
                     "live-site",
-                    "github"
+                    "github",
+                    "video"
                 ]
             },
-            "files": [
-                "longDescription.txt"
-            ]
+            "files": {
+                "0": "longDescription.txt",
+                "screenshots": [
+                    "000-video-1.mp4",
+                    "000-video-2.mp4",
+                    "000-video-3.mp4",
+                    "000-video-4.mp4",
+                    "000-video-5.mp4",
+                    "000-video-6.mp4",
+                    "001-start-lantern-street@2x.png",
+                    "002-start-night-market@2x.png",
+                    "003-start-tailors-arcade@2x.png",
+                    "004-start-tall-library@2x.png",
+                    "005-start-neon-skate-park@2x.png",
+                    "006-interior-dragon-workshop@2x.png",
+                    "007-interior-library-catwalk@2x.png",
+                    "008-interior-lighthouse-lamp-room@2x.png",
+                    "009-interior-tailors-arcade-weaver@2x.png",
+                    "010-transit-ferris-wheel-gondola@2x.png",
+                    "011-transit-moving-walkway@2x.png",
+                    "012-transit-delivery-truck@2x.png",
+                    "013-transit-glass-bottomed-boat@2x.png",
+                    "014-transit-noodle-monorail@2x.png",
+                    "015-closeup-clock-face@2x.png",
+                    "016-closeup-miniature-railway@2x.png",
+                    "017-closeup-constellation-puzzle@2x.png",
+                    "018-closeup-mechanical-heron@2x.png",
+                    "019-closeup-barrel@2x.png",
+                    "020-scene-sleeping-metal-cat@2x.png"
+                ]
+            }
         },
         {
             "directory": {
