@@ -2492,7 +2492,7 @@
             },
             "manifest": {
                 "name": "Building Simulator",
-                "shortDescription": "Pixel art building where tenants go about their day",
+                "shortDescription": "Customize and watch a pixel art building",
                 "startDate": {
                     "string": "November 26, 2026",
                     "timestamp": {
