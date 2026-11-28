@@ -5,9 +5,9 @@ else
     read COMMIT_MESSAGE
 fi
 
-echo '\n# Compressing new PNG screenshots (lossless)...'
-if ! ./tools/compress-screenshots; then
-    echo '\n!!! PNG compression failed. Nothing was pushed. !!!'
+echo '\n# Compressing new media (lossless images, high-quality video)...'
+if ! ./tools/compress-media; then
+    echo '\n!!! Media compression failed. Nothing was pushed. !!!'
     exit 1
 fi
 

@@ -10,4 +10,11 @@ Run: `./push "$ARGUMENTS"`
 
 If no commit message argument is provided, generate a short commit message based on the changes made and pass it as the argument.
 
-The push script first runs `tools/compress-screenshots`, which losslessly compresses any PNG files added or changed since its last run under `projects/*/screenshots/` with oxipng (`-o max --strip safe`). Pixels are never altered, so there is no need to compress PNGs by hand before pushing. Resizing (2300px long edge, or 851×1677 for framed phone screenshots) is still a manual step.
+The push script first runs `tools/compress-media`, which compresses media added or changed since its last run under `projects/*/screenshots/`, so there is no need to compress anything by hand before pushing:
+- Images are lossless (pixels never change): PNG with oxipng, JPG/JPEG with jpegtran (EXIF kept), GIF with gifsicle.
+- MP4/MOV/M4V videos are re-encoded to H.264 at CRF 18 (visually lossless), keeping the file name, resolution and frame rate. A video is only replaced if the result is at least 10% smaller. HDR and 10-bit videos are skipped.
+- To compress older files that predate the stamp, pass them explicitly: `tools/compress-media projects/<name>/screenshots/*`.
+
+Resizing (2300px long edge, or 851×1677 for framed phone screenshots) is still a manual step.
+
+If the projects sync fails, do not retry it right away: the server's disk stalls under load, so check with the user before running `./tools/sync-projects push` again.

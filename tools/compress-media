@@ -1,0 +1,147 @@
+#!/bin/sh
+# Compresses project media that is new or changed since the last run.
+#
+#   Images (lossless; pixels never change):
+#     PNG        oxipng -o max --strip safe
+#     JPG/JPEG   jpegtran -optimize -progressive -copy all (keeps EXIF, incl. orientation)
+#     GIF        gifsicle -O3
+#   Videos (high quality, visually lossless):
+#     MP4/MOV/M4V  re-encoded to H.264 at CRF 18 (preset slow), audio copied when it is
+#                  already AAC. The file keeps its name and extension, and is only
+#                  replaced when the result is at least 10% smaller. HDR and 10-bit
+#                  videos are skipped so their colors are never changed.
+#
+# Only files under projects/*/screenshots/ modified after tools/.compress-stamp are
+# processed, so a file is never compressed twice. Pass file paths to compress specific
+# files regardless of the stamp (e.g. a backlog): tools/compress-media projects/x/screenshots/*.mp4
+#
+# Any missing tool, or a file that fails to compress, is skipped with a warning and
+# leaves the original untouched; it never stops a push.
+set -e
+
+cd "$(dirname "$0")/.."
+
+STAMP="tools/.compress-stamp"
+NEXT_STAMP="tools/.compress-stamp.next"
+MIN_SAVING_PERCENT=10
+WORK="$(mktemp -d)"
+trap 'rm -rf "$WORK"' EXIT
+
+have() { command -v "$1" >/dev/null 2>&1; }
+
+warned=""
+need() { # tool, brew package
+    have "$1" && return 0
+    case " $warned " in *" $1 "*) ;; *)
+        echo "  ! $1 is not installed (brew install $2); skipping those files" >&2
+        warned="$warned $1" ;;
+    esac
+    return 1
+}
+
+size() { stat -f %z "$1"; }
+
+# Replace $1 with $2 only if $2 is non-empty and at least MIN% smaller (videos) or smaller at all (images).
+replace_if_smaller() { # original, candidate, min_percent
+    old=$(size "$1"); new=$(size "$2")
+    if [ "$new" -gt 0 ] && [ $((new * 100)) -le $((old * (100 - $3))) ] && [ "$new" -lt "$old" ]; then
+        mv "$2" "$1"
+        echo "  $1: $((old / 1024)) KB -> $((new / 1024)) KB"
+    else
+        rm -f "$2"
+        echo "  $1: already compact, kept as is"
+    fi
+}
+
+compress_video() {
+    f="$1"
+    ext=$(echo "${f##*.}" | tr 'A-Z' 'a-z')
+    case "$ext" in mov) fmt=mov ;; *) fmt=mp4 ;; esac
+
+    info=$(ffprobe -v error -select_streams v:0 -show_entries stream=pix_fmt,color_transfer -of csv=p=0 "$f" 2>/dev/null) || info=""
+    case "$info" in
+        "") echo "  ! $f: could not read video stream, skipped" >&2; return 0 ;;
+        *10le*|*12le*|*p10*|*smpte2084*|*arib-std-b67*) echo "  $f: HDR or 10-bit video, skipped to keep colors exact"; return 0 ;;
+    esac
+
+    acodec=$(ffprobe -v error -select_streams a:0 -show_entries stream=codec_name -of csv=p=0 "$f" 2>/dev/null || true)
+    case "$acodec" in
+        "") audio="-an" ;;
+        aac) audio="-map 0:a:0 -c:a copy" ;;
+        *) audio="-map 0:a:0 -c:a aac -b:a 192k" ;;
+    esac
+
+    out="$WORK/out.$ext"
+    # shellcheck disable=SC2086
+    if ffmpeg -nostdin -v error -y -i "$f" -map 0:v:0 $audio \
+        -c:v libx264 -crf 18 -preset slow -pix_fmt yuv420p -movflags +faststart \
+        -map_metadata 0 -f "$fmt" "$out"; then
+        replace_if_smaller "$f" "$out" "$MIN_SAVING_PERCENT"
+    else
+        rm -f "$out"
+        echo "  ! $f: ffmpeg failed, original kept" >&2
+    fi
+}
+
+compress_file() {
+    f="$1"
+    [ -f "$f" ] || return 0
+    ext=$(echo "${f##*.}" | tr 'A-Z' 'a-z')
+    case "$ext" in
+        png)
+            need oxipng oxipng || return 0
+            oxipng -q -o max --strip safe "$f" && echo "  $f: optimized (lossless)" \
+                || echo "  ! $f: oxipng failed, original kept" >&2 ;;
+        jpg|jpeg)
+            need jpegtran jpeg-turbo || return 0
+            if jpegtran -optimize -progressive -copy all -outfile "$WORK/out.jpg" "$f"; then
+                replace_if_smaller "$f" "$WORK/out.jpg" 0
+            else
+                echo "  ! $f: jpegtran failed, original kept" >&2
+            fi ;;
+        gif)
+            need gifsicle gifsicle || return 0
+            if gifsicle -O3 "$f" -o "$WORK/out.gif"; then
+                replace_if_smaller "$f" "$WORK/out.gif" 0
+            else
+                echo "  ! $f: gifsicle failed, original kept" >&2
+            fi ;;
+        mp4|mov|m4v)
+            need ffmpeg ffmpeg || return 0
+            compress_video "$f" ;;
+        *) return 0 ;;
+    esac
+}
+
+# Explicit files: compress them and leave the stamp alone.
+if [ $# -gt 0 ]; then
+    for f in "$@"; do
+        compress_file "$f"
+    done
+    exit 0
+fi
+
+# Without a stamp there is no way to tell what is new, so start tracking from now.
+if [ ! -f "$STAMP" ]; then
+    touch "$STAMP"
+    echo "No compression stamp found; created one. Media added from now on will be compressed."
+    exit 0
+fi
+
+touch "$NEXT_STAMP"
+
+FILES=$(find projects -path '*/screenshots/*' -type f -newer "$STAMP" \
+    \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.gif' \
+       -o -iname '*.mp4' -o -iname '*.mov' -o -iname '*.m4v' \) | sort)
+
+if [ -z "$FILES" ]; then
+    echo "No new or changed media to compress."
+else
+    echo "$FILES" | while IFS= read -r f; do
+        compress_file "$f"
+        # Keep processed files older than the next stamp so they are never re-processed
+        [ -f "$f" ] && touch -r "$NEXT_STAMP" "$f"
+    done
+fi
+
+mv "$NEXT_STAMP" "$STAMP"
