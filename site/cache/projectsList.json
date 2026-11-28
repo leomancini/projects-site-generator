@@ -19852,21 +19852,15 @@
                     },
                     {
                         "type": "download",
-                        "label": "Download Full STL",
+                        "label": "Download STL File",
                         "icon": "DEFAULT_FOR_TYPE",
-                        "url": "\/projects\/soft-electronics\/downloads\/Soft_Electronics_Full.stl"
+                        "url": "\/projects\/soft-electronics\/downloads\/Soft_Electronics.stl"
                     },
                     {
                         "type": "download",
-                        "label": "Download Front Plate STL",
+                        "label": "Download Parts as STL Files",
                         "icon": "DEFAULT_FOR_TYPE",
-                        "url": "\/projects\/soft-electronics\/downloads\/Soft_Electronics_Front_Plate.stl"
-                    },
-                    {
-                        "type": "download",
-                        "label": "Download Back Plate STL",
-                        "icon": "DEFAULT_FOR_TYPE",
-                        "url": "\/projects\/soft-electronics\/downloads\/Soft_Electronics_Back_Plate.stl"
+                        "url": "\/projects\/soft-electronics\/downloads\/Soft_Electronics_Parts.zip"
                     }
                 ],
                 "credits": [
@@ -19883,9 +19877,10 @@
             },
             "files": {
                 "downloads": [
-                    "Soft_Electronics_Back_Plate.stl",
-                    "Soft_Electronics_Front_Plate.stl",
-                    "Soft_Electronics_Full.stl"
+                    "Back_Plate.stl",
+                    "Front_Plate.stl",
+                    "Soft_Electronics_Parts.zip",
+                    "Soft_Electronics.stl"
                 ]
             }
         },
