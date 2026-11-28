@@ -16168,12 +16168,12 @@
             "files": {
                 "0": "longDescription.txt",
                 "screenshots": [
-                    "000-video-1.mp4",
-                    "000-video-2.mp4",
-                    "000-video-3.mp4",
-                    "000-video-4.mp4",
-                    "000-video-5.mp4",
-                    "000-video-6.mp4",
+                    "000-video-1@2x.mp4",
+                    "000-video-2@2x.mp4",
+                    "000-video-3@2x.mp4",
+                    "000-video-4@2x.mp4",
+                    "000-video-5@2x.mp4",
+                    "000-video-6@2x.mp4",
                     "001-start-lantern-street@2x.png",
                     "002-start-night-market@2x.png",
                     "003-start-tailors-arcade@2x.png",
