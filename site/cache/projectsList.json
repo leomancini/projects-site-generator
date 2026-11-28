@@ -2518,6 +2518,12 @@
                         "label": "DEFAULT_FOR_TYPE",
                         "icon": "DEFAULT_FOR_TYPE",
                         "url": "https:\/\/github.com\/leomancini\/building-simulator"
+                    },
+                    {
+                        "type": "video",
+                        "label": "Watch on YouTube",
+                        "icon": "DEFAULT_FOR_TYPE",
+                        "url": "https:\/\/youtu.be\/4my9xzvITcI"
                     }
                 ],
                 "tags": [
