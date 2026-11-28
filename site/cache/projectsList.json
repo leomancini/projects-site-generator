@@ -2525,9 +2525,23 @@
                     "github"
                 ]
             },
-            "files": [
-                "longDescription.txt"
-            ]
+            "files": {
+                "0": "longDescription.txt",
+                "screenshots": [
+                    "01-sunny-morning-red-brick.png",
+                    "02-rainy-day-art-deco.png",
+                    "03-snowy-morning-tudor.png",
+                    "04-weekend-noon-glass-rooftop.png",
+                    "05-clear-afternoon-stucco.png",
+                    "06-cloudy-lunchtime-tiled.png",
+                    "07-weekend-morning-clapboard.png",
+                    "08-early-evening-metal.png",
+                    "09-unit-plant-shop-morning.png",
+                    "10-unit-organic-market-noon.png",
+                    "11-unit-retro-arcade-afternoon.png",
+                    "12-unit-taco-counter-dusk.png"
+                ]
+            }
         },
         {
             "directory": {
