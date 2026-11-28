@@ -4491,27 +4491,18 @@
             "files": {
                 "0": "longDescription.txt",
                 "screenshots": [
-                    "01@2x.mp4",
-                    "02@2x.mp4",
-                    "03@2x.mp4",
-                    "04@2x.mp4",
-                    "05@2x.mp4",
-                    "06@2x.mp4",
-                    "07@2x.mp4",
-                    "08@2x.mp4",
-                    "09@2x.mp4",
-                    "1@2x.mp4",
-                    "10@2x.mp4",
-                    "11@2x.mp4",
-                    "12@2x.mp4",
-                    "2@2x.mp4",
-                    "3@2x.mp4",
-                    "4@2x.mp4",
-                    "5@2x.mp4",
-                    "6@2x.mp4",
-                    "7@2x.mp4",
-                    "8@2x.mp4",
-                    "9@2x.mp4"
+                    "001@2x.mp4",
+                    "002@2x.mp4",
+                    "003@2x.mp4",
+                    "004@2x.mp4",
+                    "005@2x.mp4",
+                    "006@2x.mp4",
+                    "007@2x.mp4",
+                    "008@2x.mp4",
+                    "009@2x.mp4",
+                    "010@2x.mp4",
+                    "011@2x.mp4",
+                    "012@2x.mp4"
                 ]
             }
         },
@@ -19821,6 +19812,47 @@
                     "014@2x.png"
                 ]
             }
+        },
+        {
+            "directory": {
+                "id": "soft"
+            },
+            "manifest": {
+                "name": "Soft",
+                "shortDescription": "Tiny plasma display you control from your phone over its own Wi-Fi",
+                "startDate": {
+                    "string": "November 2026",
+                    "timestamp": {
+                        "raw": 1793491200,
+                        "formatted": "November 2026",
+                        "components": {
+                            "monthFormatted": "November",
+                            "monthNumber": 11,
+                            "yearFormatted": "2026",
+                            "yearNumber": 2026
+                        }
+                    }
+                },
+                "links": [
+                    {
+                        "type": "github",
+                        "label": "DEFAULT_FOR_TYPE",
+                        "icon": "DEFAULT_FOR_TYPE",
+                        "url": "https:\/\/github.com\/leomancini\/soft-electronics-002"
+                    }
+                ],
+                "credits": [
+                    {
+                        "name": "Alicia Zhang",
+                        "type": "idea"
+                    }
+                ],
+                "tags": [
+                    "arduino",
+                    "github"
+                ]
+            },
+            "files": []
         },
         {
             "directory": {
