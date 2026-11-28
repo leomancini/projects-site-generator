@@ -4491,11 +4491,15 @@
                 "0": "longDescription.txt",
                 "screenshots": [
                     "1@2x.mp4",
+                    "10@2x.mp4",
                     "2@2x.mp4",
                     "3@2x.mp4",
                     "4@2x.mp4",
                     "5@2x.mp4",
-                    "6@2x.mp4"
+                    "6@2x.mp4",
+                    "7@2x.mp4",
+                    "8@2x.mp4",
+                    "9@2x.mp4"
                 ]
             }
         },
