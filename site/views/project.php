@@ -131,6 +131,7 @@
                             if(stringContains($screenshotFileName, '--size=')) {
                                 $sizeString = explode('--size=', $screenshotFileName)[1];
                                 $sizeString = explode('.', $sizeString)[0];
+                                $sizeString = explode('--', $sizeString)[0];
                                 
                                 if (strpos($sizeString, 'x') !== false) {
                                     list($width, $height) = explode('x', $sizeString);
@@ -256,6 +257,11 @@
                                     }
                                 } else {
                                     echo 'UNSUPPORTED_FILE_TYPE';
+                                }
+
+                                // --break in a filename starts a new row after this item
+                                if (stringContains($screenshotFileName, '--break')) {
+                                    echo "<div class='screenshotBreak'></div>";
                                 }
                             }
                         }
