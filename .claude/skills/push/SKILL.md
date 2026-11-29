@@ -11,7 +11,7 @@ Run: `./push "$ARGUMENTS"`
 If no commit message argument is provided, generate a short commit message based on the changes made and pass it as the argument.
 
 The push script first runs `tools/compress-media`, which compresses media under `projects/*/screenshots/` that it has not processed before, so there is no need to compress anything by hand before pushing:
-- Images are lossless (pixels never change) and run several at a time: PNG with oxipng, JPG/JPEG with jpegtran (EXIF kept), GIF with gifsicle.
+- Images are lossless (pixels never change) and run several at a time: PNG with oxipng, JPG/JPEG with jpegtran (EXIF kept); HDR photos with a gain map are left untouched, since jpegtran would strip it, GIF with gifsicle.
 - MP4/MOV/M4V videos are re-encoded to H.264 at CRF 18 (visually lossless), keeping the file name, resolution and frame rate. A video is only replaced if the result is at least 10% smaller. Videos already encoded by x264 at CRF 17 or higher, and HDR or 10-bit videos, are skipped without encoding.
 - Each processed file is recorded in `tools/.compress-done` (size, mtime, path), so no file is compressed twice and an interrupted run resumes where it stopped. Only files newer than the fixed baseline `tools/.compress-stamp` are considered.
 - Only one compression run works at a time; a second push waits for the first.

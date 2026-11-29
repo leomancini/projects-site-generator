@@ -4,6 +4,7 @@
 #   Images (lossless; pixels never change), several at a time:
 #     PNG        oxipng -o 2 --strip safe
 #     JPG/JPEG   jpegtran -optimize -progressive -copy all (keeps EXIF, incl. orientation)
+#                HDR photos (with a gain map) are skipped: jpegtran would drop the gain map
 #     GIF        gifsicle -O3
 #   Videos (high quality, visually lossless), one at a time:
 #     MP4/MOV/M4V  re-encoded to H.264 at CRF 18 (preset medium), audio copied when it is
@@ -131,6 +132,12 @@ compress_file() {
             fi ;;
         jpg|jpeg)
             need jpegtran jpeg-turbo || return 1
+            # An HDR gain map is a second picture stored after the main one, and
+            # jpegtran drops it, so HDR photos are left exactly as they are.
+            if LC_ALL=C grep -aqE 'hdrgainmap|hdrgm:|MPF' "$f"; then
+                echo "  $f: HDR photo, kept as is to preserve its gain map"
+                return 0
+            fi
             if jpegtran -optimize -progressive -copy all -outfile "$WORK/out.jpg" "$f"; then
                 replace_if_smaller "$f" "$WORK/out.jpg" 0
             else
