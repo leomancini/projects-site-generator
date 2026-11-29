@@ -12386,7 +12386,7 @@
             },
             "manifest": {
                 "name": "LEGO Mosaic Frames 2.0",
-                "shortDescription": "Sculptural 3D-printed frames for brick art",
+                "shortDescription": "Set of flowing 3D-printed frames for brick art",
                 "startDate": {
                     "string": "November 29, 2026",
                     "timestamp": {
@@ -12403,27 +12403,9 @@
                 "links": [
                     {
                         "type": "download",
-                        "label": "Download Flow STL File",
+                        "label": "Download Frame STL Files",
                         "icon": "DEFAULT_FOR_TYPE",
-                        "url": "\/projects\/lego-mosaic-frames-2-0\/downloads\/LEGO_Mosaic_Frame_Flow.stl"
-                    },
-                    {
-                        "type": "download",
-                        "label": "Download Ripple STL File",
-                        "icon": "DEFAULT_FOR_TYPE",
-                        "url": "\/projects\/lego-mosaic-frames-2-0\/downloads\/LEGO_Mosaic_Frame_Ripple.stl"
-                    },
-                    {
-                        "type": "download",
-                        "label": "Download Bloom STL File",
-                        "icon": "DEFAULT_FOR_TYPE",
-                        "url": "\/projects\/lego-mosaic-frames-2-0\/downloads\/LEGO_Mosaic_Frame_Bloom.stl"
-                    },
-                    {
-                        "type": "download",
-                        "label": "Download Topo STL File",
-                        "icon": "DEFAULT_FOR_TYPE",
-                        "url": "\/projects\/lego-mosaic-frames-2-0\/downloads\/LEGO_Mosaic_Frame_Topo.stl"
+                        "url": "\/projects\/lego-mosaic-frames-2-0\/downloads\/LEGO_Mosaic_Frames_2.0.zip"
                     }
                 ],
                 "tags": [
@@ -12433,10 +12415,7 @@
             },
             "files": {
                 "downloads": [
-                    "LEGO_Mosaic_Frame_Bloom.stl",
-                    "LEGO_Mosaic_Frame_Flow.stl",
-                    "LEGO_Mosaic_Frame_Ripple.stl",
-                    "LEGO_Mosaic_Frame_Topo.stl"
+                    "LEGO_Mosaic_Frames_2.0.zip"
                 ],
                 "screenshots": [
                     "001-Flow.png",
