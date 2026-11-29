@@ -1,50 +1,56 @@
 #!/bin/sh
-# Compresses project media that is new or changed since the last run.
+# Compresses project media that is new or changed, and never the same file twice.
 #
-#   Images (lossless; pixels never change):
-#     PNG        oxipng -o max --strip safe
+#   Images (lossless; pixels never change), several at a time:
+#     PNG        oxipng -o 2 --strip safe
 #     JPG/JPEG   jpegtran -optimize -progressive -copy all (keeps EXIF, incl. orientation)
 #     GIF        gifsicle -O3
-#   Videos (high quality, visually lossless):
-#     MP4/MOV/M4V  re-encoded to H.264 at CRF 18 (preset slow), audio copied when it is
+#   Videos (high quality, visually lossless), one at a time:
+#     MP4/MOV/M4V  re-encoded to H.264 at CRF 18 (preset medium), audio copied when it is
 #                  already AAC. The file keeps its name and extension, and is only
-#                  replaced when the result is at least 10% smaller. HDR and 10-bit
-#                  videos are skipped so their colors are never changed.
+#                  replaced when the result is at least 10% smaller. Skipped without
+#                  encoding: videos x264 already encoded at CRF 17 or higher (a second
+#                  pass cannot shrink them), and HDR or 10-bit videos (colors stay exact).
 #
-# Only files under projects/*/screenshots/ modified after tools/.compress-stamp are
-# processed, so a file is never compressed twice. Pass file paths to compress specific
-# files regardless of the stamp (e.g. a backlog): tools/compress-media projects/x/screenshots/*.mp4
+# What counts as new: files under projects/*/screenshots/ modified after
+# tools/.compress-stamp (a fixed baseline; older files are left alone) that are not
+# yet in tools/.compress-done. That ledger holds one "size mtime path" line per
+# processed file and is written after each file, so an interrupted run resumes where
+# it stopped instead of starting over. A file is processed again only if it changes.
+# Files that do not get smaller are not rewritten, so their times stay as they were
+# and the next sync does not upload them again.
+#
+# Pass file paths to compress specific files regardless of the baseline (e.g. a
+# backlog): tools/compress-media projects/x/screenshots/*.mp4
 #
 # Files listed in tools/.compress-skip (written by tools/sync-projects pull) were
-# downloaded from the server, so they are already compressed and are skipped as long
-# as their size and mtime still match. The list is cleared after each run.
+# downloaded from the server already compressed; they are moved into the ledger.
 #
 # Any missing tool, or a file that fails to compress, is skipped with a warning and
-# leaves the original untouched; it never stops a push.
+# leaves the original untouched; it never stops a push. Only one run works at a
+# time: a second one waits for the first to finish.
 set -e
 
 cd "$(dirname "$0")/.."
 
 STAMP="tools/.compress-stamp"
+DONE="tools/.compress-done"
 SKIP="tools/.compress-skip"
-NEXT_STAMP="tools/.compress-stamp.next"
+LOCK="tools/.compress-lock"
 MIN_SAVING_PERCENT=10
-WORK="$(mktemp -d)"
-trap 'rm -rf "$WORK"' EXIT
+JOBS=$(sysctl -n hw.ncpu 2>/dev/null || echo 4)
+SELF="tools/compress-media"
 
 have() { command -v "$1" >/dev/null 2>&1; }
 
-warned=""
 need() { # tool, brew package
     have "$1" && return 0
-    case " $warned " in *" $1 "*) ;; *)
-        echo "  ! $1 is not installed (brew install $2); skipping those files" >&2
-        warned="$warned $1" ;;
-    esac
+    echo "  ! $1 is not installed (brew install $2); skipped $f" >&2
     return 1
 }
 
 size() { stat -f %z "$1"; }
+signature() { stat -f '%z %m %N' "$1"; }
 
 # Replace $1 with $2 only if $2 is non-empty and at least MIN% smaller (videos) or smaller at all (images).
 replace_if_smaller() { # original, candidate, min_percent
@@ -58,14 +64,27 @@ replace_if_smaller() { # original, candidate, min_percent
     fi
 }
 
+# Prints the CRF (whole number) if x264 encoded this video in CRF mode. x264 writes
+# its settings into the start of the video stream.
+x264_crf() {
+    head -c 8388608 "$1" | LC_ALL=C strings -a -n 8 - | grep -m1 'x264 - core' \
+        | sed -n 's/.* crf=\([0-9]*\).*/\1/p'
+}
+
 compress_video() {
     f="$1"
     ext=$(echo "${f##*.}" | tr 'A-Z' 'a-z')
     case "$ext" in mov) fmt=mov ;; *) fmt=mp4 ;; esac
 
+    crf=$(x264_crf "$f" || true)
+    if [ -n "$crf" ] && [ "$crf" -ge 17 ]; then
+        echo "  $f: already H.264 at CRF $crf, kept as is"
+        return 0
+    fi
+
     info=$(ffprobe -v error -select_streams v:0 -show_entries stream=pix_fmt,color_transfer -of csv=p=0 "$f" 2>/dev/null) || info=""
     case "$info" in
-        "") echo "  ! $f: could not read video stream, skipped" >&2; return 0 ;;
+        "") echo "  ! $f: could not read video stream, skipped" >&2; return 1 ;;
         *10le*|*12le*|*p10*|*smpte2084*|*arib-std-b67*) echo "  $f: HDR or 10-bit video, skipped to keep colors exact"; return 0 ;;
     esac
 
@@ -79,79 +98,131 @@ compress_video() {
     out="$WORK/out.$ext"
     # shellcheck disable=SC2086
     if ffmpeg -nostdin -v error -y -i "$f" -map 0:v:0 $audio \
-        -c:v libx264 -crf 18 -preset slow -pix_fmt yuv420p -movflags +faststart \
+        -c:v libx264 -crf 18 -preset medium -pix_fmt yuv420p -movflags +faststart \
         -map_metadata 0 -f "$fmt" "$out"; then
         replace_if_smaller "$f" "$out" "$MIN_SAVING_PERCENT"
     else
         rm -f "$out"
         echo "  ! $f: ffmpeg failed, original kept" >&2
+        return 1
     fi
 }
 
+# Returns non-zero when the file could not be processed, so it is tried again next run.
 compress_file() {
     f="$1"
-    [ -f "$f" ] || return 0
+    [ -f "$f" ] || return 1
     ext=$(echo "${f##*.}" | tr 'A-Z' 'a-z')
     case "$ext" in
         png)
-            need oxipng oxipng || return 0
-            oxipng -q -o max --strip safe "$f" && echo "  $f: optimized (lossless)" \
-                || echo "  ! $f: oxipng failed, original kept" >&2 ;;
+            need oxipng oxipng || return 1
+            old=$(size "$f")
+            # oxipng leaves the file untouched when it cannot make it smaller
+            if oxipng -q -o 2 --strip safe "$f"; then
+                new=$(size "$f")
+                if [ "$new" -lt "$old" ]; then
+                    echo "  $f: $((old / 1024)) KB -> $((new / 1024)) KB"
+                else
+                    echo "  $f: already compact, kept as is"
+                fi
+            else
+                echo "  ! $f: oxipng failed, original kept" >&2
+                return 1
+            fi ;;
         jpg|jpeg)
-            need jpegtran jpeg-turbo || return 0
+            need jpegtran jpeg-turbo || return 1
             if jpegtran -optimize -progressive -copy all -outfile "$WORK/out.jpg" "$f"; then
                 replace_if_smaller "$f" "$WORK/out.jpg" 0
             else
                 echo "  ! $f: jpegtran failed, original kept" >&2
+                return 1
             fi ;;
         gif)
-            need gifsicle gifsicle || return 0
+            need gifsicle gifsicle || return 1
             if gifsicle -O3 "$f" -o "$WORK/out.gif"; then
                 replace_if_smaller "$f" "$WORK/out.gif" 0
             else
                 echo "  ! $f: gifsicle failed, original kept" >&2
+                return 1
             fi ;;
         mp4|mov|m4v)
-            need ffmpeg ffmpeg || return 0
+            need ffmpeg ffmpeg || return 1
             compress_video "$f" ;;
         *) return 0 ;;
     esac
 }
 
-# Explicit files: compress them and leave the stamp alone.
-if [ $# -gt 0 ]; then
-    for f in "$@"; do
-        compress_file "$f"
-    done
+# Worker: compress one file and record it in the ledger. Used for the parallel runs.
+if [ "$1" = "--worker" ]; then
+    WORK="$(mktemp -d)"
+    trap 'rm -rf "$WORK"' EXIT
+    if compress_file "$2"; then
+        signature "$2" >> "$DONE"
+    fi
     exit 0
 fi
 
-# Without a stamp there is no way to tell what is new, so start tracking from now.
+# One run at a time, so two pushes never rewrite the same file together.
+waited=""
+while ! mkdir "$LOCK" 2>/dev/null; do
+    pid=$(cat "$LOCK/pid" 2>/dev/null || true)
+    if [ -n "$pid" ] && ! kill -0 "$pid" 2>/dev/null; then
+        rm -rf "$LOCK" # left behind by a run that was killed
+        continue
+    fi
+    [ -n "$waited" ] || echo "Another compression run is in progress (pid ${pid:-?}); waiting for it..."
+    waited=1
+    sleep 2
+done
+echo $$ > "$LOCK/pid"
+WORK="$(mktemp -d)"
+trap 'rm -rf "$WORK" "$LOCK"' EXIT
+trap 'exit 130' INT TERM HUP
+
+touch "$DONE"
+
+# Images in parallel, then videos one by one (ffmpeg already uses every core).
+run() { # reads paths on stdin
+    cat > "$WORK/todo"
+    grep -iE '\.(png|jpe?g|gif)$' "$WORK/todo" | tr '\n' '\0' | xargs -0 -n 1 -P "$JOBS" "$SELF" --worker
+    grep -iE '\.(mp4|mov|m4v)$' "$WORK/todo" | tr '\n' '\0' | xargs -0 -n 1 -P 1 "$SELF" --worker
+}
+
+# Explicit files: compress them whatever their age.
+if [ $# -gt 0 ]; then
+    printf '%s\n' "$@" | run
+    exit 0
+fi
+
+# Without a baseline there is no way to tell what is new, so start tracking from now.
 if [ ! -f "$STAMP" ]; then
     touch "$STAMP"
     echo "No compression stamp found; created one. Media added from now on will be compressed."
     exit 0
 fi
 
-touch "$NEXT_STAMP"
-
-FILES=$(find projects -path '*/screenshots/*' -type f -newer "$STAMP" \
-    \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.gif' \
-       -o -iname '*.mp4' -o -iname '*.mov' -o -iname '*.m4v' \) | sort)
-
-if [ -z "$FILES" ]; then
-    echo "No new or changed media to compress."
-else
-    echo "$FILES" | while IFS= read -r f; do
-        if [ -f "$SKIP" ] && grep -qFx "$(stat -f '%z %m %N' "$f")" "$SKIP"; then
-            echo "  $f: pulled from server, already compressed"
-            continue
-        fi
-        compress_file "$f"
-        # Keep processed files older than the next stamp so they are never re-processed
-        [ -f "$f" ] && touch -r "$NEXT_STAMP" "$f"
-    done
+# Files pulled from the server are already compressed.
+if [ -f "$SKIP" ]; then
+    cat "$SKIP" >> "$DONE"
+    rm -f "$SKIP"
 fi
 
-mv "$NEXT_STAMP" "$STAMP"
-rm -f "$SKIP"
+candidates() { # "size mtime path" for every media file newer than the baseline
+    find projects -path '*/screenshots/*' -type f -newer "$STAMP" \
+        \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.gif' \
+           -o -iname '*.mp4' -o -iname '*.mov' -o -iname '*.m4v' \) \
+        -exec stat -f '%z %m %N' {} + | sort -k 3
+}
+
+candidates > "$WORK/all"
+grep -vFxf "$DONE" "$WORK/all" | cut -d ' ' -f 3- > "$WORK/new" || true
+
+if [ ! -s "$WORK/new" ]; then
+    echo "No new or changed media to compress."
+else
+    run < "$WORK/new"
+fi
+
+# Drop ledger lines for files that have since changed or been removed.
+candidates | grep -Fxf "$DONE" > "$WORK/done" || true
+cp "$WORK/done" "$DONE"

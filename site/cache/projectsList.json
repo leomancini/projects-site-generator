@@ -16257,6 +16257,12 @@
                         "url": "https:\/\/pixel-city-3.leo.gd\/"
                     },
                     {
+                        "type": "live_site",
+                        "label": "View Gallery",
+                        "icon": "photo_library",
+                        "url": "https:\/\/pixel-city-3.leo.gd\/gallery"
+                    },
+                    {
                         "type": "github",
                         "label": "DEFAULT_FOR_TYPE",
                         "icon": "DEFAULT_FOR_TYPE",
@@ -16276,7 +16282,8 @@
                 "screenshots": [
                     "000-1-scenes@2x.png",
                     "000-2-phone-wall@2x.png",
-                    "000-3-3up--break@2x.png",
+                    "000-3-3up@2x.png",
+                    "000-4-gallery--break@2x.png",
                     "000-video-1@2x.mp4",
                     "000-video-2@2x.mp4",
                     "000-video-3@2x.mp4",
@@ -19970,6 +19977,7 @@
                     "Back_Plate.stl",
                     "Front_Plate.stl",
                     "Soft_Electronics_Parts.zip",
+                    "Soft_Electronics.stl",
                     "Soft_Electronics.zip"
                 ]
             }
