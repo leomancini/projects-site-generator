@@ -17,7 +17,7 @@ cd "$(dirname "$0")/.."
 REMOTE="leo@root.noshado.ws:/home/leo/domains/leomancini.net/html/projects/"
 LOCAL="projects/"
 LARGE="10m"       # files above this size go in their own run, after the small ones
-BWLIMIT="500"     # KB/s; the setting that matters most for the server's disk
+BWLIMIT="${BWLIMIT:-500}"     # KB/s; the setting that matters most for the server's disk
 
 DIRECTION="$1"
 [ $# -gt 0 ] && shift
