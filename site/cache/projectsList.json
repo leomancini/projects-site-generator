@@ -19914,7 +19914,7 @@
                         "type": "download",
                         "label": "Download STL File",
                         "icon": "DEFAULT_FOR_TYPE",
-                        "url": "\/projects\/soft-electronics\/downloads\/Soft_Electronics.stl?v=2"
+                        "url": "\/projects\/soft-electronics\/downloads\/Soft_Electronics.zip"
                     },
                     {
                         "type": "download",
@@ -19940,7 +19940,8 @@
                     "Back_Plate.stl",
                     "Front_Plate.stl",
                     "Soft_Electronics_Parts.zip",
-                    "Soft_Electronics.stl"
+                    "Soft_Electronics.stl",
+                    "Soft_Electronics.zip"
                 ]
             }
         },
