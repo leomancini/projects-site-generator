@@ -16286,8 +16286,7 @@
                 "screenshots": [
                     "000-1-scenes@2x.png",
                     "000-2-phone-wall@2x.png",
-                    "000-3-3up@2x.png",
-                    "000-4-gallery--break@2x.png",
+                    "000-3-3up--break@2x.png",
                     "000-video-1@2x.mp4",
                     "000-video-2@2x.mp4",
                     "000-video-3@2x.mp4",
@@ -16313,7 +16312,8 @@
                     "017-closeup-constellation-puzzle@2x.png",
                     "018-closeup-mechanical-heron@2x.png",
                     "019-closeup-barrel@2x.png",
-                    "020-scene-sleeping-metal-cat@2x.png"
+                    "020-scene-sleeping-metal-cat--break@2x.png",
+                    "021-gallery@2x.png"
                 ]
             }
         },
