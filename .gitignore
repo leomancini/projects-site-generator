@@ -4,3 +4,4 @@ projects/
 projects-commit-log.txt
 tools/.compress-stamp
 tools/.compress-stamp.next
+tools/.compress-skip

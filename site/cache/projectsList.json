@@ -12382,6 +12382,72 @@
         },
         {
             "directory": {
+                "id": "lego-mosaic-frames-2-0"
+            },
+            "manifest": {
+                "name": "LEGO Mosaic Frames 2.0",
+                "shortDescription": "Sculptural 3D-printed frames for brick art",
+                "startDate": {
+                    "string": "November 29, 2026",
+                    "timestamp": {
+                        "raw": 1795910400,
+                        "formatted": "November 2026",
+                        "components": {
+                            "monthFormatted": "November",
+                            "monthNumber": 11,
+                            "yearFormatted": "2026",
+                            "yearNumber": 2026
+                        }
+                    }
+                },
+                "links": [
+                    {
+                        "type": "download",
+                        "label": "Download Flow STL File",
+                        "icon": "DEFAULT_FOR_TYPE",
+                        "url": "\/projects\/lego-mosaic-frames-2-0\/downloads\/LEGO_Mosaic_Frame_Flow.stl"
+                    },
+                    {
+                        "type": "download",
+                        "label": "Download Ripple STL File",
+                        "icon": "DEFAULT_FOR_TYPE",
+                        "url": "\/projects\/lego-mosaic-frames-2-0\/downloads\/LEGO_Mosaic_Frame_Ripple.stl"
+                    },
+                    {
+                        "type": "download",
+                        "label": "Download Bloom STL File",
+                        "icon": "DEFAULT_FOR_TYPE",
+                        "url": "\/projects\/lego-mosaic-frames-2-0\/downloads\/LEGO_Mosaic_Frame_Bloom.stl"
+                    },
+                    {
+                        "type": "download",
+                        "label": "Download Topo STL File",
+                        "icon": "DEFAULT_FOR_TYPE",
+                        "url": "\/projects\/lego-mosaic-frames-2-0\/downloads\/LEGO_Mosaic_Frame_Topo.stl"
+                    }
+                ],
+                "tags": [
+                    "lego",
+                    "3D"
+                ]
+            },
+            "files": {
+                "downloads": [
+                    "LEGO_Mosaic_Frame_Bloom.stl",
+                    "LEGO_Mosaic_Frame_Flow.stl",
+                    "LEGO_Mosaic_Frame_Ripple.stl",
+                    "LEGO_Mosaic_Frame_Topo.stl"
+                ],
+                "screenshots": [
+                    "001-Flow.png",
+                    "002-Ripple.png",
+                    "003-Bloom.png",
+                    "004-Topo.png"
+                ]
+            }
+        },
+        {
+            "directory": {
                 "id": "life-goals"
             },
             "manifest": {

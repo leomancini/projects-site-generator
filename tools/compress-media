@@ -15,6 +15,10 @@
 # processed, so a file is never compressed twice. Pass file paths to compress specific
 # files regardless of the stamp (e.g. a backlog): tools/compress-media projects/x/screenshots/*.mp4
 #
+# Files listed in tools/.compress-skip (written by tools/sync-projects pull) were
+# downloaded from the server, so they are already compressed and are skipped as long
+# as their size and mtime still match. The list is cleared after each run.
+#
 # Any missing tool, or a file that fails to compress, is skipped with a warning and
 # leaves the original untouched; it never stops a push.
 set -e
@@ -22,6 +26,7 @@ set -e
 cd "$(dirname "$0")/.."
 
 STAMP="tools/.compress-stamp"
+SKIP="tools/.compress-skip"
 NEXT_STAMP="tools/.compress-stamp.next"
 MIN_SAVING_PERCENT=10
 WORK="$(mktemp -d)"
@@ -138,6 +143,10 @@ if [ -z "$FILES" ]; then
     echo "No new or changed media to compress."
 else
     echo "$FILES" | while IFS= read -r f; do
+        if [ -f "$SKIP" ] && grep -qFx "$(stat -f '%z %m %N' "$f")" "$SKIP"; then
+            echo "  $f: pulled from server, already compressed"
+            continue
+        fi
         compress_file "$f"
         # Keep processed files older than the next stamp so they are never re-processed
         [ -f "$f" ] && touch -r "$NEXT_STAMP" "$f"
@@ -145,3 +154,4 @@ else
 fi
 
 mv "$NEXT_STAMP" "$STAMP"
+rm -f "$SKIP"

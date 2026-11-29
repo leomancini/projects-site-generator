@@ -7,8 +7,9 @@
 #   tools/sync-projects push-large [--dry-run]   files over 10 MB only
 #   tools/sync-projects pull [--dry-run]         server -> local, never deletes or overwrites newer local files
 #
-# The server's disk stalls the whole machine under sustained I/O, so every run
-# is paced and makes a single attempt. There is deliberately no retry: if a run
+# Runs at full speed by default. Set BWLIMIT (KB/s) to pace a run if the
+# server's disk struggles, e.g. BWLIMIT=500 tools/sync-projects push.
+# Each run makes a single attempt. There is deliberately no retry: if a run
 # fails or the connection drops, stop and look at the server before trying again.
 set -e
 
@@ -17,7 +18,7 @@ cd "$(dirname "$0")/.."
 REMOTE="leo@root.noshado.ws:/home/leo/domains/leomancini.net/html/projects/"
 LOCAL="projects/"
 LARGE="10m"       # files above this size go in their own run, after the small ones
-BWLIMIT="${BWLIMIT:-500}"     # KB/s; the setting that matters most for the server's disk
+BWLIMIT="${BWLIMIT:-0}"       # KB/s; 0 means no limit
 
 DIRECTION="$1"
 [ $# -gt 0 ] && shift
@@ -47,6 +48,18 @@ case "$DIRECTION" in
     push) push_small "$@"; push_large "$@" ;;
     push-small) push_small "$@" ;;
     push-large) push_large "$@" ;;
-    pull) rsync "$@" --update "$REMOTE" "$LOCAL" ;;
+    pull)
+        # Files that arrive from the server were already compressed when they were
+        # pushed, but they carry newer times than tools/.compress-stamp. Record them
+        # (size, mtime, path) so compress-media skips them unless they change again.
+        # rsync sets mtime to the server's, so the change time (ctime) is what shows
+        # a file was written by this pull.
+        MARK="$(mktemp)"
+        rsync "$@" --update "$REMOTE" "$LOCAL"
+        case " $* " in *" --dry-run "*|*" -n "*) ;; *)
+            find projects -path '*/screenshots/*' -type f -cnewer "$MARK" \
+                -exec stat -f '%z %m %N' {} + >> tools/.compress-skip ;;
+        esac
+        rm -f "$MARK" ;;
     *) echo "Usage: $0 push|push-small|push-large|pull [--dry-run]" >&2; exit 1 ;;
 esac
