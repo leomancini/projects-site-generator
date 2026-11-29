@@ -16439,9 +16439,17 @@
                 ],
                 "tags": []
             },
-            "files": [
-                "longDescription.txt"
-            ]
+            "files": {
+                "0": "longDescription.txt",
+                "screenshots": [
+                    "1@2x.png",
+                    "2@2x.png",
+                    "3@2x.png",
+                    "4@2x.png",
+                    "5@2x.png",
+                    "6@2x.png"
+                ]
+            }
         },
         {
             "directory": {
