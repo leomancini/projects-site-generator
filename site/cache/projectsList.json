@@ -4241,6 +4241,14 @@
                         }
                     }
                 },
+                "links": [
+                    {
+                        "type": "document",
+                        "label": "View Announcement",
+                        "icon": "DEFAULT_FOR_TYPE",
+                        "url": "https:\/\/www.anthropic.com\/news\/reflect-with-claude"
+                    }
+                ],
                 "tags": [
                     "job",
                     "full-time",
