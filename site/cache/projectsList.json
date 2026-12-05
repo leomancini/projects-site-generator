@@ -4229,7 +4229,7 @@
                 "name": "Claude Reflect",
                 "shortDescription": "Reflect on how you work with Claude",
                 "startDate": {
-                    "string": "December 2026",
+                    "string": "December 1, 2026",
                     "timestamp": {
                         "raw": 1796083200,
                         "formatted": "December 2026",
