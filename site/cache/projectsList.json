@@ -4223,6 +4223,51 @@
         },
         {
             "directory": {
+                "id": "claude-reflect"
+            },
+            "manifest": {
+                "name": "Claude Reflect",
+                "shortDescription": "Monthly look back at how you use Claude",
+                "startDate": {
+                    "string": "December 2026",
+                    "timestamp": {
+                        "raw": 1796083200,
+                        "formatted": "December 2026",
+                        "components": {
+                            "monthFormatted": "December",
+                            "monthNumber": 12,
+                            "yearFormatted": "2026",
+                            "yearNumber": 2026
+                        }
+                    }
+                },
+                "tags": [
+                    "job",
+                    "full-time",
+                    "anthropic",
+                    "ai"
+                ],
+                "credits": [
+                    {
+                        "name": "Kim Bost",
+                        "link": "https:\/\/www.kimbost.com\/"
+                    },
+                    {
+                        "name": "Chelsea Larsson",
+                        "link": "https:\/\/www.chelsealarsson.me\/"
+                    }
+                ]
+            },
+            "files": {
+                "screenshots": [
+                    "1@2x.png",
+                    "2@2x.png",
+                    "3@2x.png"
+                ]
+            }
+        },
+        {
+            "directory": {
                 "id": "claude-voting-information"
             },
             "manifest": {
