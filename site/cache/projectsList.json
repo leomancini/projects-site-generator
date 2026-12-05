@@ -4259,6 +4259,7 @@
                 ]
             },
             "files": {
+                "0": "longDescription.txt",
                 "screenshots": [
                     "1@2x.png",
                     "2@2x.png",
