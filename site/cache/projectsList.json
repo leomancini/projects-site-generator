@@ -4227,7 +4227,7 @@
             },
             "manifest": {
                 "name": "Claude Reflect",
-                "shortDescription": "Monthly look back at how you use Claude",
+                "shortDescription": "Reflect on how you work with Claude",
                 "startDate": {
                     "string": "December 2026",
                     "timestamp": {
