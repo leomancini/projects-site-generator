@@ -2584,7 +2584,11 @@
                     "github"
                 ]
             },
-            "files": []
+            "files": {
+                "screenshots": [
+                    "1@2x-hasMacDesktopShadow.png"
+                ]
+            }
         },
         {
             "directory": {
