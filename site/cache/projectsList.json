@@ -23680,9 +23680,9 @@
                 "name": "Visual Journal 2026",
                 "shortDescription": "Notebook of collected ephemera from throughout the year",
                 "startDate": {
-                    "string": "December 2026",
+                    "string": "December 31, 2026",
                     "timestamp": {
-                        "raw": 1796083200,
+                        "raw": 1798675200,
                         "formatted": "December 2026",
                         "components": {
                             "monthFormatted": "December",
