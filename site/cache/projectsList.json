@@ -12483,9 +12483,13 @@
                     "000-4-Topo-Photo@2x.jpeg",
                     "000-5-Renders-4-Up@2x.png",
                     "001-Flow--size=1150.png",
+                    "001-Flow.png",
                     "002-Ripple--size=1150.png",
+                    "002-Ripple.png",
                     "003-Bloom--size=1150.png",
-                    "004-Topo--size=1150.png"
+                    "003-Bloom.png",
+                    "004-Topo--size=1150.png",
+                    "004-Topo.png"
                 ]
             }
         },
@@ -16372,6 +16376,7 @@
                     "018-closeup-mechanical-heron@2x.png",
                     "019-closeup-barrel@2x.png",
                     "020-scene-sleeping-metal-cat--break@2x.png",
+                    "020-scene-sleeping-metal-cat@2x.png",
                     "021-gallery@2x.png"
                 ]
             }
@@ -20014,13 +20019,13 @@
                         "type": "download",
                         "label": "Download STL File",
                         "icon": "DEFAULT_FOR_TYPE",
-                        "url": "\/projects\/soft-electronics\/downloads\/Soft_Electronics.zip"
+                        "url": "\/projects\/soft-electronics\/downloads\/Soft_Electronics.zip?v=2"
                     },
                     {
                         "type": "download",
                         "label": "Download Parts as STL Files",
                         "icon": "DEFAULT_FOR_TYPE",
-                        "url": "\/projects\/soft-electronics\/downloads\/Soft_Electronics_Parts.zip?v=2"
+                        "url": "\/projects\/soft-electronics\/downloads\/Soft_Electronics_Parts.zip?v=3"
                     }
                 ],
                 "credits": [
