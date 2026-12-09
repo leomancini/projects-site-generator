@@ -18328,6 +18328,57 @@
         },
         {
             "directory": {
+                "id": "quad-computer"
+            },
+            "manifest": {
+                "name": "Quad Computer",
+                "shortDescription": "Square touchscreen computer with its own web OS",
+                "startDate": {
+                    "string": "December 8, 2026",
+                    "timestamp": {
+                        "raw": 1796688000,
+                        "formatted": "December 2026",
+                        "components": {
+                            "monthFormatted": "December",
+                            "monthNumber": 12,
+                            "yearFormatted": "2026",
+                            "yearNumber": 2026
+                        }
+                    }
+                },
+                "links": [
+                    {
+                        "type": "live_site",
+                        "label": "View Simulator",
+                        "icon": "DEFAULT_FOR_TYPE",
+                        "url": "https:\/\/quad-os.leo.gd\/simulator\/"
+                    },
+                    {
+                        "type": "github",
+                        "label": "DEFAULT_FOR_TYPE",
+                        "icon": "DEFAULT_FOR_TYPE",
+                        "url": "https:\/\/github.com\/leomancini\/quad-os"
+                    }
+                ],
+                "tags": [
+                    "raspberrypi",
+                    "live-site",
+                    "github"
+                ]
+            },
+            "files": {
+                "screenshots": [
+                    "1@2x.png",
+                    "2@2x.png",
+                    "3@2x.png",
+                    "4@2x.png",
+                    "5@2x.png",
+                    "6@2x.png"
+                ]
+            }
+        },
+        {
+            "directory": {
                 "id": "quarantine-brain-drawing"
             },
             "manifest": {
