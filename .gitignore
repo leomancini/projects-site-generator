@@ -6,3 +6,5 @@ tools/.compress-stamp
 tools/.compress-done
 tools/.compress-lock/
 tools/.compress-skip
+tools/.sync-marker
+tools/.sync-marker.tmp

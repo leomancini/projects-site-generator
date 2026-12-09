@@ -5,6 +5,24 @@ else
     read COMMIT_MESSAGE
 fi
 
+# SAFETY (added 2026-12-08): never push from a copy that is behind. A push from
+# a stale copy once deleted newer files on the server. Do not remove these checks.
+echo '\n# Checking this copy is up to date...'
+git remote set-url origin git@github.com:leomancini/projects-site-generator.git # Ensure origin always points to GitHub
+if ! git fetch origin; then
+    echo '\n!!! Could not reach GitHub to check this copy is up to date. Nothing was pushed. !!!'
+    exit 1
+fi
+BEHIND=$(git rev-list --count "HEAD..origin/$(git rev-parse --abbrev-ref HEAD)")
+if [ "$BEHIND" -gt 0 ]; then
+    echo "\n!!! This copy is $BEHIND commit(s) behind GitHub. Run ./pull first. Nothing was pushed. !!!"
+    exit 1
+fi
+if ! ./tools/sync-projects check; then
+    echo '\n!!! Run ./pull first. Nothing was pushed. !!!'
+    exit 1
+fi
+
 echo '\n# Compressing new media (lossless images, high-quality video)...'
 if ! ./tools/compress-media; then
     echo '\n!!! Media compression failed. Nothing was pushed. !!!'
@@ -24,10 +42,16 @@ git commit -m "$COMMIT_MESSAGE"
 
 echo '\n# Pushing site code to GitHub repository...'
 git remote set-url origin git@github.com:leomancini/projects-site-generator.git # Ensure origin always points to GitHub
-git push origin # Push site/ viewer code to GitHub
+if ! git push origin; then # Push site/ viewer code to GitHub
+    echo '\n!!! GitHub rejected the push, so this copy is out of date. Run ./pull first. Projects were NOT synced. !!!'
+    exit 1
+fi
 
 echo '\n# Pushing site code to leomancini.net...'
-git push leo@root.noshado.ws:/home/leo/domains/leomancini.net/site.git # Push site/ viewer code to leomancini.net
+if ! git push leo@root.noshado.ws:/home/leo/domains/leomancini.net/site.git; then # Push site/ viewer code to leomancini.net
+    echo '\n!!! leomancini.net rejected the push, so this copy is out of date. Run ./pull first. Projects were NOT synced. !!!'
+    exit 1
+fi
 
 echo '\n# Auto-tagging projects...'
 node tools/auto-tag.js

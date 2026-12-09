@@ -6,6 +6,19 @@
 #   tools/sync-projects push-small [--dry-run]   files up to 10 MB; deletes files removed locally
 #   tools/sync-projects push-large [--dry-run]   files over 10 MB only
 #   tools/sync-projects pull [--dry-run]         server -> local, never deletes or overwrites newer local files
+#   tools/sync-projects check                    only run the safety checks below; changes nothing
+#
+# SAFETY CHECKS (added 2026-12-08, after a push from a stale copy deleted newer
+# files on the server). The server is the source of truth. Every push refuses
+# to run unless ALL of these hold:
+#   1. This copy has pulled since the last push from anywhere. Each push writes
+#      a new id to a marker file on the server; each pull records the id it saw
+#      in tools/.sync-marker. If the two differ, run ./pull first.
+#   2. No file on the server is newer than the local copy of the same file.
+#   3. Every file the push would delete on the server has been seen and
+#      approved: interactively by typing the count, or with CONFIRM_DELETES=<count>.
+#      An agent must show the user the list and get a yes before setting it.
+# Do not remove or bypass these checks to get a push through.
 #
 # Runs at full speed by default. Set BWLIMIT (KB/s) to pace a run if the
 # server's disk struggles, e.g. BWLIMIT=500 tools/sync-projects push.
@@ -19,6 +32,9 @@ REMOTE="leo@root.noshado.ws:/home/leo/domains/leomancini.net/html/projects/"
 LOCAL="projects/"
 LARGE="10m"       # files above this size go in their own run, after the small ones
 BWLIMIT="${BWLIMIT:-0}"       # KB/s; 0 means no limit
+MARK_HOST="leo@root.noshado.ws"
+MARK_PATH="/home/leo/domains/leomancini.net/projects-sync-marker"   # outside the web root
+MARK_LOCAL="tools/.sync-marker"
 
 DIRECTION="$1"
 [ $# -gt 0 ] && shift
@@ -34,6 +50,66 @@ set -- -rlt --omit-dir-times --whole-file --partial --timeout=60 \
     --bwlimit="$BWLIMIT" --rsync-path="nice -n 19 ionice -c 3 rsync" \
     --exclude=.DS_Store --exclude=.git --exclude=.claude --itemize-changes "$@"
 
+is_dry_run() {
+    case " $* " in *" --dry-run "*|*" -n "*) return 0 ;; esac
+    return 1
+}
+
+refuse() {
+    echo "" >&2
+    echo "!!! PUSH REFUSED. Nothing was changed on the server. !!!" >&2
+    echo "$1" >&2
+    exit 1
+}
+
+remote_marker() {
+    ssh -o BatchMode=yes -o ConnectTimeout=20 "$MARK_HOST" \
+        "if [ -f '$MARK_PATH' ]; then cat '$MARK_PATH'; else echo NONE; fi"
+}
+
+# Checks 1 and 2: this copy must not be behind the server.
+guard_push() {
+    echo "# Safety check: is this copy up to date with the server?"
+    REMOTE_ID="$(remote_marker)" || refuse "Could not read the sync marker on the server."
+    [ -f "$MARK_LOCAL" ] || refuse "This copy has never pulled from the server. Run ./pull first."
+    LOCAL_ID="$(cat "$MARK_LOCAL")"
+    [ "$REMOTE_ID" = "$LOCAL_ID" ] || refuse "The server was pushed to from somewhere else since this copy last pulled
+(server: $REMOTE_ID, this copy: $LOCAL_ID). Run ./pull first."
+    NEWER="$(rsync "$@" --dry-run --update --existing "$REMOTE" "$LOCAL" | grep '^>f' || true)"
+    [ -z "$NEWER" ] || refuse "These files are NEWER on the server than in this copy. Run ./pull first.
+$NEWER"
+    echo "# Safety check passed."
+}
+
+# Check 3: every deletion on the server must be seen and approved.
+confirm_deletes() {
+    DELETES="$(rsync "$@" --dry-run --delete --max-size="$LARGE" "$LOCAL" "$REMOTE" | grep '^\*deleting' || true)"
+    [ -n "$DELETES" ] || return 0
+    COUNT="$(printf '%s\n' "$DELETES" | wc -l | tr -d ' ')"
+    echo ""
+    echo "!!! This push would DELETE $COUNT item(s) on the server: !!!"
+    printf '%s\n' "$DELETES"
+    is_dry_run "$@" && return 0
+    if [ "${CONFIRM_DELETES:-}" = "$COUNT" ]; then
+        echo "# Deletions approved (CONFIRM_DELETES=$COUNT)."
+    elif [ -t 0 ]; then
+        printf 'Type %s to delete these on the server, anything else to stop: ' "$COUNT"
+        read ANSWER
+        [ "$ANSWER" = "$COUNT" ] || refuse "Deletions were not approved."
+    else
+        refuse "Deletions need approval. Show the user the list above; only after they say yes,
+re-run with CONFIRM_DELETES=$COUNT."
+    fi
+}
+
+# After a real push, give the server a new id and remember it here.
+stamp_push() {
+    is_dry_run "$@" && return 0
+    ID="$(date -u +%Y%m%dT%H%M%SZ)-$(uuidgen)"
+    ssh -o BatchMode=yes -o ConnectTimeout=20 "$MARK_HOST" "printf '%s\n' '$ID' > '$MARK_PATH'"
+    printf '%s\n' "$ID" > "$MARK_LOCAL"
+}
+
 push_small() {
     echo "# Projects: files up to $LARGE (and deletions)..."
     rsync "$@" --delete --max-size="$LARGE" "$LOCAL" "$REMOTE"
@@ -45,9 +121,10 @@ push_large() {
 }
 
 case "$DIRECTION" in
-    push) push_small "$@"; push_large "$@" ;;
-    push-small) push_small "$@" ;;
-    push-large) push_large "$@" ;;
+    check) guard_push "$@" ;;
+    push) guard_push "$@"; confirm_deletes "$@"; push_small "$@"; push_large "$@"; stamp_push "$@" ;;
+    push-small) guard_push "$@"; confirm_deletes "$@"; push_small "$@"; stamp_push "$@" ;;
+    push-large) guard_push "$@"; push_large "$@"; stamp_push "$@" ;;
     pull)
         # Files that arrive from the server were already compressed when they were
         # pushed, but they carry newer times than tools/.compress-stamp. Record them
@@ -60,6 +137,10 @@ case "$DIRECTION" in
             find projects -path '*/screenshots/*' -type f -cnewer "$MARK" \
                 -exec stat -f '%z %m %N' {} + >> tools/.compress-skip ;;
         esac
-        rm -f "$MARK" ;;
-    *) echo "Usage: $0 push|push-small|push-large|pull [--dry-run]" >&2; exit 1 ;;
+        rm -f "$MARK"
+        # Record which server state this copy now matches (see SAFETY CHECKS).
+        if ! is_dry_run "$@"; then
+            remote_marker > "$MARK_LOCAL.tmp" && mv "$MARK_LOCAL.tmp" "$MARK_LOCAL"
+        fi ;;
+    *) echo "Usage: $0 push|push-small|push-large|pull|check [--dry-run]" >&2; exit 1 ;;
 esac
