@@ -7,6 +7,12 @@ fi
 
 # SAFETY (added 2026-12-08): never push from a copy that is behind. A push from
 # a stale copy once deleted newer files on the server. Do not remove these checks.
+echo '\n# Pulling first (always)...'
+if ! ./pull; then
+    echo '\n!!! Pull failed, so this copy may be out of date. Nothing was pushed. !!!'
+    exit 1
+fi
+
 echo '\n# Checking this copy is up to date...'
 git remote set-url origin git@github.com:leomancini/projects-site-generator.git # Ensure origin always points to GitHub
 if ! git fetch origin; then

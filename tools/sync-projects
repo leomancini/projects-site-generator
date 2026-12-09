@@ -51,7 +51,11 @@ set -- -rlt --omit-dir-times --whole-file --partial --timeout=60 \
     --exclude=.DS_Store --exclude=.git --exclude=.claude --itemize-changes "$@"
 
 is_dry_run() {
-    case " $* " in *" --dry-run "*|*" -n "*) return 0 ;; esac
+    # Compare whole arguments: the --rsync-path option contains " -n 19", so a
+    # substring test on "$*" would call every run a dry run.
+    for ARG in "$@"; do
+        case "$ARG" in --dry-run|-n) return 0 ;; esac
+    done
     return 1
 }
 
@@ -133,10 +137,10 @@ case "$DIRECTION" in
         # a file was written by this pull.
         MARK="$(mktemp)"
         rsync "$@" --update "$REMOTE" "$LOCAL"
-        case " $* " in *" --dry-run "*|*" -n "*) ;; *)
+        if ! is_dry_run "$@"; then
             find projects -path '*/screenshots/*' -type f -cnewer "$MARK" \
-                -exec stat -f '%z %m %N' {} + >> tools/.compress-skip ;;
-        esac
+                -exec stat -f '%z %m %N' {} + >> tools/.compress-skip
+        fi
         rm -f "$MARK"
         # Record which server state this copy now matches (see SAFETY CHECKS).
         if ! is_dry_run "$@"; then

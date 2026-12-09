@@ -1,9 +1,19 @@
 echo '\n# Updating site code...'
 
-git pull leo@root.noshado.ws:/home/leo/domains/leomancini.net/site.git
+if ! git pull leo@root.noshado.ws:/home/leo/domains/leomancini.net/site.git; then
+    echo '\n!!! Pulling site code from leomancini.net failed. !!!'
+    exit 1
+fi
+if ! git pull origin "$(git rev-parse --abbrev-ref HEAD)"; then
+    echo '\n!!! Pulling site code from GitHub failed. !!!'
+    exit 1
+fi
 
 echo '\n# Updating projects...'
 
-./tools/sync-projects pull # Fetch projects/ content from leomancini.net (rsync, no git)
+if ! ./tools/sync-projects pull; then # Fetch projects/ content from leomancini.net (rsync, no git)
+    echo '\n!!! Pulling projects from leomancini.net failed. !!!'
+    exit 1
+fi
 
 echo '\n### Done! ###'

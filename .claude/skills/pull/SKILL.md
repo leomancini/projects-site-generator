@@ -1,6 +1,6 @@
 ---
 name: pull
-description: Pull latest changes from remote. Use this before starting any work on this project.
+description: Pull latest changes from remote. ALWAYS use this before starting any work on this project and before any push of any kind.
 ---
 
 Use the project's pull script to fetch the latest site code (git) and project data (rsync from leomancini.net; it never deletes local files or overwrites newer local ones).
