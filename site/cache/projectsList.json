@@ -20065,13 +20065,13 @@
                         "type": "download",
                         "label": "Download STL File",
                         "icon": "DEFAULT_FOR_TYPE",
-                        "url": "\/projects\/soft-electronics\/downloads\/Soft_Electronics.zip?v=2"
+                        "url": "\/projects\/soft-electronics\/downloads\/Soft_Electronics.zip?v=3"
                     },
                     {
                         "type": "download",
                         "label": "Download Parts as STL Files",
                         "icon": "DEFAULT_FOR_TYPE",
-                        "url": "\/projects\/soft-electronics\/downloads\/Soft_Electronics_Parts.zip?v=3"
+                        "url": "\/projects\/soft-electronics\/downloads\/Soft_Electronics_Parts.zip?v=4"
                     }
                 ],
                 "credits": [
