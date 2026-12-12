@@ -18358,15 +18358,32 @@
                         "label": "DEFAULT_FOR_TYPE",
                         "icon": "DEFAULT_FOR_TYPE",
                         "url": "https:\/\/github.com\/leomancini\/quad-os"
+                    },
+                    {
+                        "type": "download",
+                        "label": "Download STL File",
+                        "icon": "DEFAULT_FOR_TYPE",
+                        "url": "\/projects\/quad-computer\/downloads\/Quad_Computer.zip?v=1"
+                    },
+                    {
+                        "type": "download",
+                        "label": "Download Parts as STL Files",
+                        "icon": "DEFAULT_FOR_TYPE",
+                        "url": "\/projects\/quad-computer\/downloads\/Quad_Computer_Parts.zip?v=1"
                     }
                 ],
                 "tags": [
                     "raspberry-pi",
                     "live-site",
-                    "github"
+                    "github",
+                    "3D"
                 ]
             },
             "files": {
+                "downloads": [
+                    "Quad_Computer_Parts.zip",
+                    "Quad_Computer.zip"
+                ],
                 "screenshots": [
                     "1@2x.png",
                     "2@2x.png",
@@ -20065,13 +20082,13 @@
                         "type": "download",
                         "label": "Download STL File",
                         "icon": "DEFAULT_FOR_TYPE",
-                        "url": "\/projects\/soft-electronics\/downloads\/Soft_Electronics.zip?v=3"
+                        "url": "\/projects\/soft-electronics\/downloads\/Soft_Electronics.zip?v=4"
                     },
                     {
                         "type": "download",
                         "label": "Download Parts as STL Files",
                         "icon": "DEFAULT_FOR_TYPE",
-                        "url": "\/projects\/soft-electronics\/downloads\/Soft_Electronics_Parts.zip?v=4"
+                        "url": "\/projects\/soft-electronics\/downloads\/Soft_Electronics_Parts.zip?v=5"
                     }
                 ],
                 "credits": [
@@ -20091,7 +20108,6 @@
                     "Back_Plate.stl",
                     "Front_Plate.stl",
                     "Soft_Electronics_Parts.zip",
-                    "Soft_Electronics.stl",
                     "Soft_Electronics.zip"
                 ]
             }
